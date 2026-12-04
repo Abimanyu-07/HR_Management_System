@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// User access roles
+enum UserRole {
+  ADMIN
+  HR
+  EMPLOYEE
+}
+
+// Daily attendance statuses
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  HALF_DAY
+  LEAVE
+}
+
+// Authentication table
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(EMPLOYEE)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  employee Employee?
+}
+
+// Department master table
+model Department {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+
+  employees Employee[]
+}
+
+// Employee profile table
+model Employee {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @db.Uuid
+  employeeCode String   @unique
+  firstName    String
+  lastName     String
+  phone        String?
+  designation  String?
+  departmentId String   @db.Uuid
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user       User         @relation(fields: [userId], references: [id])
+  department Department   @relation(fields: [departmentId], references: [id])
+  attendance Attendance[]
+}
+
+// Daily attendance table
+model Attendance {
+  id         String           @id @default(uuid()) @db.Uuid
+  employeeId String           @db.Uuid
+  workDate   DateTime         @db.Date
+  checkIn    DateTime?        @db.Timestamptz(6)
+  checkOut   DateTime?        @db.Timestamptz(6)
+  status     AttendanceStatus @default(PRESENT)
+  createdAt  DateTime         @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  // One attendance record per employee per work date
+  @@unique([employeeId, workDate])
+}
