@@ -1,9 +1,3 @@
-# AI coding assistant files
-.agents/
-.claude/
-.windsurf/
-skills-lock.json
-
 # Dependencies
 node_modules/
 
@@ -26,3 +20,9 @@ npm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# AI coding assistant files
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
